@@ -1,0 +1,110 @@
+
+{% extends 'app/base.html' %}
+
+{% block content %}
+
+<style>
+    body {
+        background: #f2f2f2;
+        font-family: Arial, sans-serif;
+    }
+
+    h3 {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    form {
+        background: white;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        box-shadow: 0px 4px 8px rgba(0,0,0,0.1);
+    }
+
+    form input, form select, form button {
+        width: 100%;
+        padding: 8px;
+        margin: 5px 0;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+    }
+
+    button {
+        background: #007bff;
+        color: white;
+        border: none;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background: #0056b3;
+    }
+
+    .task-box {
+        background: white;
+        padding: 15px;
+        margin-bottom: 10px;
+        border-radius: 6px;
+        box-shadow: 0px 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .task-box.completed {
+        background: #d4edda;
+        text-decoration: line-through;
+    }
+
+    .task-actions a {
+        margin-right: 10px;
+        text-decoration: none;
+        font-weight: bold;
+        color: #333;
+    }
+
+    .task-actions a:hover {
+        color: #007bff;
+    }
+
+    hr {
+        margin: 20px 0;
+    }
+</style>
+
+<h3>Hello {{ request.user.username }}</h3>
+
+<form method="POST">
+  {% csrf_token %}
+  {{ form.title }}
+  {{ form.priority }}
+  {{ form.due_date }}
+  <button type="submit">Add Task</button>
+</form>
+
+<hr>
+
+<h4>Your Tasks</h4>
+
+{% for task in tasks %}
+  <div class="task-box {% if task.completed %}completed{% endif %}">
+      <h5>{{ task.title }}</h5>
+      <p><strong>Priority:</strong> {{ task.get_priority_display }}</p>
+      <p><strong>Due:</strong> {{ task.due_date }}</p>
+      <p><strong>Status:</strong>
+        {% if task.completed %} 
+          ✅ Done 
+        {% else %} 
+          ❌ Pending 
+        {% endif %}
+      </p>
+
+      <div class="task-actions">
+          <a href="{% url 'toggle' task.id %}">✔ Toggle</a>
+          <a href="{% url 'edit' task.id %}">✏ Edit</a>
+          <a href="{% url 'delete' task.id %}">🗑 Delete</a>
+      </div>
+  </div>
+{% empty %}
+    <p>No tasks available</p>
+{% endfor %}
+
+{% endblock %}
